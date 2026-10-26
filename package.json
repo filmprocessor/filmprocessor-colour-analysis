@@ -1,6 +1,6 @@
 {
   "name": "@filmprocessor/colour-analysis",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Colour-space transfer functions and precision metrics for decoded image samples.",
   "type": "module",
   "exports": "./src/index.js",
@@ -15,7 +15,7 @@
   "scripts": {
     "test": "node --test test/*.test.js"
   },
-  "license": "MIT",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/filmprocessor/filmprocessor-colour-analysis.git"
