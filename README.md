@@ -38,6 +38,9 @@ encoding explicitly when it is not DCP XYZ**.
   range excursions, horizontal plateaus and reference-white observations.
 - `createAccumulator`, `foldFrame`, `finalizeAccumulator`: aggregate compatible
   frames. Mismatched formats/colour spaces are excluded and counted.
+- `ST428_PEAK_LUMINANCE`, `DCI_REFERENCE_LUMINANCE`, `DCI_WHITE_X`,
+  `DCI_WHITE_Y`, `COMPONENT_NAMES`: the `DCP_XYZ` peak luminance, reference
+  luminance, white chromaticity and component names as standalone constants.
 
 PQ is interpreted as RGB display light. HLG transfer helpers expose relative
 scene light without a display OOTF; they do not infer absolute luminance.
@@ -66,6 +69,13 @@ video decoding, perceptual quality scores or standards certification.
 Run `npm test` and `node examples/white.js`. The synthetic suite covers the DCI
 white anchor, transfer round trips, withheld unknown values, histogram counts
 past 32 bits and exclusion of mismatched frame formats. No runtime dependencies.
+
+## Development
+
+Run `npm ci`, then `npm run lint`, `npm run format:check` and `npm test`.
+`npm run format` applies the Prettier style. Type definitions sit beside the
+sources in `src/*.d.ts`, and `test/types.test.js` checks that they declare
+every export.
 
 ## License
 

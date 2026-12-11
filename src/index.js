@@ -1,6 +1,12 @@
 import { DCP_XYZ, resolveColourSpace } from './colour-space.js';
 
-export { BT2100_HLG, BT2100_PQ, COLOUR_SPACES, DCP_XYZ, resolveColourSpace } from './colour-space.js';
+export {
+  BT2100_HLG,
+  BT2100_PQ,
+  COLOUR_SPACES,
+  DCP_XYZ,
+  resolveColourSpace,
+} from './colour-space.js';
 
 export const ST428_PEAK_LUMINANCE = DCP_XYZ.peakLuminance;
 export const DCI_REFERENCE_LUMINANCE = DCP_XYZ.referenceLuminance;
@@ -18,7 +24,24 @@ export function codeFromLuminance(luminance, maxCode = 4095, space = DCP_XYZ) {
 }
 
 export function measureFrame(samples, width, height, components, bitDepth, options = {}) {
-  if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1 || !Number.isInteger(components) || components < 1 || components > 4 || !Number.isInteger(bitDepth) || bitDepth < 1 || bitDepth > 16 || !ArrayBuffer.isView(samples) || !Number.isSafeInteger(samples.length) || samples.length < width * height * components) throw new TypeError('Expected complete interleaved integer samples, positive dimensions, 1–4 components and 1–16 bit depth');
+  if (
+    !Number.isSafeInteger(width) ||
+    !Number.isSafeInteger(height) ||
+    width < 1 ||
+    height < 1 ||
+    !Number.isInteger(components) ||
+    components < 1 ||
+    components > 4 ||
+    !Number.isInteger(bitDepth) ||
+    bitDepth < 1 ||
+    bitDepth > 16 ||
+    !ArrayBuffer.isView(samples) ||
+    !Number.isSafeInteger(samples.length) ||
+    samples.length < width * height * components
+  )
+    throw new TypeError(
+      'Expected complete interleaved integer samples, positive dimensions, 1–4 components and 1–16 bit depth',
+    );
   const space = options.space || DCP_XYZ;
   const maxCode = (1 << bitDepth) - 1;
   const bins = maxCode + 1;
@@ -57,7 +80,7 @@ export function measureFrame(samples, width, height, components, bitDepth, optio
       const base = rowBase + x * components;
       for (let c = 0; c < compCount; c++) {
         const value = samples[base + c];
-        if (!Number.isInteger(value)) throw new TypeError("Samples must be finite integers");
+        if (!Number.isInteger(value)) throw new TypeError('Samples must be finite integers');
         if (value < mins[c]) mins[c] = value;
         if (value > maxes[c]) maxes[c] = value;
         totals[c] += value;
@@ -201,7 +224,10 @@ export function foldFrame(accumulator, frame) {
 
   const white = frame.referenceWhite;
   if (white?.neutralFound) {
-    if (!accumulator.referenceWhite || white.codeValues[1] > accumulator.referenceWhite.codeValues[1]) {
+    if (
+      !accumulator.referenceWhite ||
+      white.codeValues[1] > accumulator.referenceWhite.codeValues[1]
+    ) {
       accumulator.referenceWhite = white;
     }
   } else {
@@ -313,7 +339,15 @@ function summarizeOccupancy(histogram, dominantCoverage = DCP_XYZ.dominantCovera
     dominant += 1;
   }
 
-  return { distinct, dominant, largestGap, largestGapFrom, largestGapTo, gapsWiderThanOne, gapExamples };
+  return {
+    distinct,
+    dominant,
+    largestGap,
+    largestGapFrom,
+    largestGapTo,
+    gapsWiderThanOne,
+    gapExamples,
+  };
 }
 
 function profileScanline(samples, width, height, components, component, space = DCP_XYZ) {
@@ -395,7 +429,14 @@ function measureReferenceWhite(samples, pixels, components, peakY, maxCode, spac
   }
 
   if (brightestNeutralY === -Infinity) {
-    return { neutralFound: false, codeValues: null, pixelCount: 0, luminance: null, x: null, y: null };
+    return {
+      neutralFound: false,
+      codeValues: null,
+      pixelCount: 0,
+      luminance: null,
+      x: null,
+      y: null,
+    };
   }
 
   const brightestLuminance = luminanceFromCode(brightestNeutralY, maxCode, space);
@@ -417,7 +458,14 @@ function measureReferenceWhite(samples, pixels, components, peakY, maxCode, spac
   }
 
   if (!best) {
-    return { neutralFound: false, codeValues: null, pixelCount: 0, luminance: null, x: null, y: null };
+    return {
+      neutralFound: false,
+      codeValues: null,
+      pixelCount: 0,
+      luminance: null,
+      x: null,
+      y: null,
+    };
   }
 
   let sumX = 0;

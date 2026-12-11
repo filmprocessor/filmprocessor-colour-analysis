@@ -1,5 +1,5 @@
-import assert from "node:assert/strict";
-import test from "node:test";
+import assert from 'node:assert/strict';
+import test from 'node:test';
 
 import {
   BT2100_HLG,
@@ -13,9 +13,9 @@ import {
   luminanceFromCode,
   measureFrame,
   resolveColourSpace,
-} from "../src/index.js";
+} from '../src/index.js';
 
-test("ST 428-1 decode and encode are inverses at the DCI anchor", () => {
+test('ST 428-1 decode and encode are inverses at the DCI anchor', () => {
   assert.equal(codeFromLuminance(48, 4095), 3960);
   assert.ok(Math.abs(luminanceFromCode(3960, 4095) - 48) < 0.01);
   assert.equal(luminanceFromCode(0, 4095), 0);
@@ -32,7 +32,7 @@ function frameOf(fill) {
   return samples;
 }
 
-test("a correct DCI white beats a brighter tinted highlight", () => {
+test('a correct DCI white beats a brighter tinted highlight', () => {
   const samples = frameOf((s, at) => {
     s[at] = 3794;
     s[at + 1] = 3960;
@@ -44,11 +44,11 @@ test("a correct DCI white beats a brighter tinted highlight", () => {
 
   const white = measureFrame(samples, WIDTH, HEIGHT, 3, 12).referenceWhite;
   assert.equal(white.neutralFound, true);
-  assert.equal(white.codeValues[1], 3960, "the tinted highlight was chosen as reference white");
+  assert.equal(white.codeValues[1], 3960, 'the tinted highlight was chosen as reference white');
   assert.ok(Math.abs(white.x - 0.314) < 0.002 && Math.abs(white.y - 0.351) < 0.002);
 });
 
-test("reference white is the brightest neutral, not the most neutral", () => {
+test('reference white is the brightest neutral, not the most neutral', () => {
   const samples = new Int32Array(WIDTH * HEIGHT * 3);
   for (let y = 0; y < HEIGHT; y++) {
     for (let x = 0; x < WIDTH; x++) {
@@ -66,10 +66,13 @@ test("reference white is the brightest neutral, not the most neutral", () => {
     white.codeValues[1] > 3500,
     `expected the bright end, got Y' CV ${white.codeValues[1]}`,
   );
-  assert.ok(white.luminance > 30, `expected a bright reference white, got ${white.luminance} cd/m2`);
+  assert.ok(
+    white.luminance > 30,
+    `expected a bright reference white, got ${white.luminance} cd/m2`,
+  );
 });
 
-test("a valid 48 cd/m2 white beats a slightly more neutral darker sample", () => {
+test('a valid 48 cd/m2 white beats a slightly more neutral darker sample', () => {
   const samples = frameOf((s, at) => {
     s[at] = 3794;
     s[at + 1] = 3960;
@@ -81,13 +84,10 @@ test("a valid 48 cd/m2 white beats a slightly more neutral darker sample", () =>
 
   const white = measureFrame(samples, WIDTH, HEIGHT, 3, 12).referenceWhite;
   assert.equal(white.codeValues[1], 3960, `a darker sample won: Y' CV ${white.codeValues[1]}`);
-  assert.ok(
-    Math.abs(white.luminance - 48) < 0.05,
-    `expected ~48 cd/m2, got ${white.luminance}`,
-  );
+  assert.ok(Math.abs(white.luminance - 48) < 0.05, `expected ~48 cd/m2, got ${white.luminance}`);
 });
 
-test("a frame with no neutral withholds the white point instead of inventing one", () => {
+test('a frame with no neutral withholds the white point instead of inventing one', () => {
   const samples = frameOf((s, at) => {
     s[at] = 3000;
     s[at + 1] = 4095;
@@ -100,7 +100,7 @@ test("a frame with no neutral withholds the white point instead of inventing one
   assert.equal(aggregate.referenceWhite, null);
 });
 
-test("ordinary programme peak neutrals retain their measured luminance", () => {
+test('ordinary programme peak neutrals retain their measured luminance', () => {
   const samples = frameOf((s, at) => {
     s[at] = 2874;
     s[at + 1] = 3000;
@@ -113,7 +113,7 @@ test("ordinary programme peak neutrals retain their measured luminance", () => {
   assert.ok(aggregate.referenceWhite.luminance < 30);
 });
 
-test("ordinary limited-palette content keeps code-value occupancy descriptive", () => {
+test('ordinary limited-palette content keeps code-value occupancy descriptive', () => {
   const samples = frameOf((s, at) => {
     s[at] = 1800;
     s[at + 1] = 1900;
@@ -123,10 +123,13 @@ test("ordinary limited-palette content keeps code-value occupancy descriptive", 
   foldFrame(accumulator, { ...measureFrame(samples, WIDTH, HEIGHT, 3, 12), frameIndex: 0 });
   const aggregate = finalizeAccumulator(accumulator);
 
-  assert.deepEqual(aggregate.componentMetrics.map((component) => component.distinctCodeValues), [1, 1, 1]);
+  assert.deepEqual(
+    aggregate.componentMetrics.map((component) => component.distinctCodeValues),
+    [1, 1, 1],
+  );
 });
 
-test("ordinary hard programme edges keep gaps and scanline plateaus descriptive", () => {
+test('ordinary hard programme edges keep gaps and scanline plateaus descriptive', () => {
   const samples = frameOf((s, at, pixel) => {
     const white = pixel % WIDTH >= WIDTH / 2;
     s[at] = white ? 3794 : 0;
@@ -137,12 +140,15 @@ test("ordinary hard programme edges keep gaps and scanline plateaus descriptive"
   foldFrame(accumulator, { ...measureFrame(samples, WIDTH, HEIGHT, 3, 12), frameIndex: 0 });
   const aggregate = finalizeAccumulator(accumulator);
 
-  assert.deepEqual(aggregate.componentMetrics.map((component) => component.distinctCodeValues), [2, 2, 2]);
+  assert.deepEqual(
+    aggregate.componentMetrics.map((component) => component.distinctCodeValues),
+    [2, 2, 2],
+  );
   assert.ok(aggregate.componentMetrics.every((component) => component.largestGap > 3000));
   assert.equal(aggregate.gradientProfile.plateaus, 2);
 });
 
-test("the aggregate histogram holds counts past the 32-bit boundary", () => {
+test('the aggregate histogram holds counts past the 32-bit boundary', () => {
   const pixels = 1024;
   const perFrame = 1024;
   const frames = 4096;
@@ -158,7 +164,7 @@ test("the aggregate histogram holds counts past the 32-bit boundary", () => {
       return h;
     }),
     componentMetrics: [0, 1, 2].map(() => ({
-      name: "c",
+      name: 'c',
       min: 100,
       max: 100,
       mean: 100,
@@ -180,7 +186,7 @@ test("the aggregate histogram holds counts past the 32-bit boundary", () => {
   assert.equal(pixels, 1024);
 });
 
-test("frames of a different container are excluded and counted, not folded", () => {
+test('frames of a different container are excluded and counted, not folded', () => {
   const make = (bitDepth) => ({
     width: 32,
     height: 32,
@@ -189,7 +195,7 @@ test("frames of a different container are excluded and counted, not folded", () 
     maxCode: (1 << bitDepth) - 1,
     histograms: [0, 1, 2].map(() => new Uint32Array(1 << bitDepth)),
     componentMetrics: [0, 1, 2].map(() => ({
-      name: "c",
+      name: 'c',
       min: 0,
       max: 0,
       mean: 0,
@@ -237,18 +243,26 @@ const ST428_CODE_GOLDEN = [
   [52.37, 4095],
 ];
 
-test("the ST 428-1 transfer is bit-identical after parameterisation", () => {
+test('the ST 428-1 transfer is bit-identical after parameterisation', () => {
   for (const [codeValue, luminance] of ST428_LUMINANCE_GOLDEN) {
     assert.strictEqual(luminanceFromCode(codeValue), luminance, `CV ${codeValue}`);
-    assert.strictEqual(luminanceFromCode(codeValue, 4095, DCP_XYZ), luminance, `CV ${codeValue} explicit`);
+    assert.strictEqual(
+      luminanceFromCode(codeValue, 4095, DCP_XYZ),
+      luminance,
+      `CV ${codeValue} explicit`,
+    );
   }
   for (const [luminance, codeValue] of ST428_CODE_GOLDEN) {
     assert.strictEqual(codeFromLuminance(luminance), codeValue, `${luminance} cd/m2`);
-    assert.strictEqual(codeFromLuminance(luminance, 4095, DCP_XYZ), codeValue, `${luminance} cd/m2 explicit`);
+    assert.strictEqual(
+      codeFromLuminance(luminance, 4095, DCP_XYZ),
+      codeValue,
+      `${luminance} cd/m2 explicit`,
+    );
   }
 });
 
-test("the default colour space is the DCP space", () => {
+test('the default colour space is the DCP space', () => {
   const fixtures = {
     tintedHighlight: (() => {
       const samples = frameOf((s, at) => {
@@ -288,17 +302,17 @@ test("the default colour space is the DCP space", () => {
     );
   }
 
-  assert.equal(measureFrame(fixtures.hardEdges, WIDTH, HEIGHT, 3, 12).colourSpace, "st428-xyz");
+  assert.equal(measureFrame(fixtures.hardEdges, WIDTH, HEIGHT, 3, 12).colourSpace, 'st428-xyz');
   assert.equal(resolveColourSpace(undefined), DCP_XYZ);
-  assert.equal(resolveColourSpace("no-such-space"), DCP_XYZ);
-  assert.equal(resolveColourSpace("bt2100-pq"), BT2100_PQ);
+  assert.equal(resolveColourSpace('no-such-space'), DCP_XYZ);
+  assert.equal(resolveColourSpace('bt2100-pq'), BT2100_PQ);
 });
 
-test("a colour-space descriptor is frozen and measurement does not mutate it", () => {
+test('a colour-space descriptor is frozen and measurement does not mutate it', () => {
   const snapshot = (space) =>
     JSON.stringify(
       Object.entries(space)
-        .filter(([, value]) => typeof value !== "function")
+        .filter(([, value]) => typeof value !== 'function')
         .sort(([a], [b]) => (a < b ? -1 : 1)),
     );
 
@@ -317,7 +331,7 @@ test("a colour-space descriptor is frozen and measurement does not mutate it", (
   }
 });
 
-test("every profile round-trips code value to luminance and back", () => {
+test('every profile round-trips code value to luminance and back', () => {
   for (const space of Object.values(COLOUR_SPACES)) {
     for (const maxCode of [255, 1023, 4095, 65535]) {
       const codeValues = [
@@ -333,7 +347,10 @@ test("every profile round-trips code value to luminance and back", () => {
       ];
       for (const codeValue of codeValues) {
         const luminance = luminanceFromCode(codeValue, maxCode, space);
-        assert.ok(Number.isFinite(luminance), `${space.id} CV ${codeValue} decoded to ${luminance}`);
+        assert.ok(
+          Number.isFinite(luminance),
+          `${space.id} CV ${codeValue} decoded to ${luminance}`,
+        );
         assert.ok(luminance >= 0, `${space.id} CV ${codeValue} decoded negative`);
         assert.equal(
           codeFromLuminance(luminance, maxCode, space),
@@ -345,24 +362,24 @@ test("every profile round-trips code value to luminance and back", () => {
   }
 });
 
-test("the PQ profile reaches 10000 cd/m2 at full scale and 0 at black", () => {
+test('the PQ profile reaches 10000 cd/m2 at full scale and 0 at black', () => {
   assert.strictEqual(luminanceFromCode(0, 4095, BT2100_PQ), 0);
   assert.strictEqual(luminanceFromCode(4095, 4095, BT2100_PQ), 10000);
   assert.strictEqual(codeFromLuminance(10000, 4095, BT2100_PQ), 4095);
   assert.ok(Math.abs(luminanceFromCode(2081, 4095, BT2100_PQ) - 100) < 0.5);
   assert.equal(BT2100_PQ.cicp.transfer, 16);
-  assert.equal(BT2100_PQ.luminanceUnit, "cd/m2");
+  assert.equal(BT2100_PQ.luminanceUnit, 'cd/m2');
 });
 
-test("the HLG piecewise form is the one its published constants belong to", () => {
+test('the HLG piecewise form is the one its published constants belong to', () => {
   assert.ok(
     Math.abs(BT2100_HLG.hlgA * Math.log(1 - BT2100_HLG.hlgB) + BT2100_HLG.hlgC - 0.5) < 1e-8,
-    "the HLG constants do not satisfy the OETF continuity condition",
+    'the HLG constants do not satisfy the OETF continuity condition',
   );
   assert.strictEqual(BT2100_HLG.decode(0), 0);
   assert.strictEqual(BT2100_HLG.decode(0.5), 1 / 12);
   assert.ok(Math.abs(BT2100_HLG.decode(1) - 1) < 1e-7);
-  assert.equal(BT2100_HLG.luminanceUnit, "relative");
+  assert.equal(BT2100_HLG.luminanceUnit, 'relative');
   assert.equal(BT2100_HLG.peakLuminance, null);
   assert.equal(BT2100_HLG.cicp.transfer, 18);
 });
@@ -392,7 +409,7 @@ test("a profile with no verified white point withholds the white instead of borr
   }
 });
 
-test("frames measured under different colour spaces are excluded, not summed", () => {
+test('frames measured under different colour spaces are excluded, not summed', () => {
   const samples = frameOf((s, at) => {
     s[at] = 1800;
     s[at + 1] = 1900;
@@ -409,11 +426,10 @@ test("frames measured under different colour spaces are excluded, not summed", (
 
   assert.equal(aggregate.frameCount, 1);
   assert.equal(aggregate.mismatchedFrames, 1);
-  assert.equal(aggregate.colourSpace, "st428-xyz");
+  assert.equal(aggregate.colourSpace, 'st428-xyz');
 });
 
-
-test("invalid image extents and non-integer samples are rejected", () => {
+test('invalid image extents and non-integer samples are rejected', () => {
   assert.throws(() => measureFrame(new DataView(new ArrayBuffer(12)), 1, 1, 3, 12), TypeError);
   assert.throws(() => measureFrame(new Int32Array(2), 1, 1, 3, 12), TypeError);
   assert.throws(() => measureFrame(new Int32Array(3), 1, 1, 3, 32), TypeError);

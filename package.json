@@ -3,7 +3,13 @@
   "version": "0.3.0",
   "description": "Colour-space transfer functions and precision metrics for decoded image samples.",
   "type": "module",
-  "exports": "./src/index.js",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "types": "./src/index.d.ts",
   "files": [
     "src",
     "examples",
@@ -13,7 +19,10 @@
     "SECURITY.md"
   ],
   "scripts": {
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "license": "Apache-2.0",
   "repository": {
@@ -33,5 +42,12 @@
     "pq",
     "hlg",
     "image-analysis"
-  ]
+  ],
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "eslint": "9.39.5",
+    "globals": "16.5.0",
+    "prettier": "3.10.2",
+    "typescript": "5.9.3"
+  }
 }
